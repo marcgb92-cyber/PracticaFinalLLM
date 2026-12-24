@@ -1,5 +1,7 @@
 """Interfaz web del TourBot. Ejecuta: python app.py  ->  http://127.0.0.1:7860"""
 
+import base64
+
 import gradio as gr
 
 from tourbot import create_bot
@@ -29,9 +31,14 @@ def respond(message: str, history: list) -> str:
 # Oculta los botones de "volver a generar" y "deshacer" (Gradio no tiene opción para quitarlos)
 CSS = ".message-buttons-left, .message-buttons-right, .message-buttons { display: none !important; }"
 
+# El mismo robot del chat, incrustado en el título
+robot = base64.b64encode(open("assets/robot.svg", "rb").read()).decode()
+TITULO = (f'<img src="data:image/svg+xml;base64,{robot}" '
+          'style="height:48px; width:48px; display:inline-block; vertical-align:middle"> TourBot Tenerife')
+
 gr.ChatInterface(
     respond,
-    title="🤖 TourBot Tenerife",
+    title=TITULO,
     description="Robot guía de Tenerife",
     chatbot=gr.Chatbot(avatar_images=(None, "assets/robot.svg"), height=500, buttons=[]),
 ).launch(css=CSS)
