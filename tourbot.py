@@ -10,7 +10,6 @@ Todo el sistema en un solo módulo, en cuatro partes:
 
 import json
 import os
-import re
 import time
 from datetime import date
 from pathlib import Path
@@ -28,7 +27,7 @@ load_dotenv(ROOT / ".env")
 # --------------------------------------------------------------------------- #
 # 1. Configuración
 # --------------------------------------------------------------------------- #
-CHAT_MODEL = os.getenv("CHAT_MODEL", "gpt-4o-mini")
+CHAT_MODEL = os.getenv("CHAT_MODEL", "gpt-4.1-mini")
 EMBED_MODEL = os.getenv("EMBED_MODEL", "text-embedding-3-small")
 TEMPERATURE = float(os.getenv("TEMPERATURE", "0.2"))  # baja: fiel a la guía
 TOP_P = float(os.getenv("TOP_P", "1.0"))
@@ -73,31 +72,32 @@ def load_guide(folder: Path = GUIDE_DIR) -> list[tuple[str, str]]:
 def make_chunks(parts: list[tuple[str, str]], max_chars: int = CHUNK_CHARS) -> list[dict]:
     """Divide la guía en chunks.
 
-    Se corta por encabezados (cada sección de la guía es un tema) y, dentro de
-    cada sección, se agrupan párrafos hasta ``max_chars``. Así un chunk nunca
-    mezcla dos temas ni corta un párrafo por la mitad.
+    Cada línea que empieza por "•" (un lugar de la guía, p. ej. "• El Teide") o por
+    "#" (un título en Markdown) abre una sección nueva. Dentro de cada sección se
+    agrupan líneas hasta ``max_chars``. Así un chunk nunca mezcla dos lugares, aunque
+    el lugar ocupe varias páginas del PDF.
     """
-    chunks = []
+    chunks, section, current = [], "Introducción", ""
+
+    def flush():
+        if current.strip():
+            chunks.append({"id": len(chunks), "section": section, "text": current.strip()})
+
     for label, text in parts:
-        section = label or "Introducción"
-        for block in re.split(r"\n(?=#+ )", text):
-            lines = block.strip().splitlines()
-            if lines and lines[0].startswith("#"):
-                section = lines[0].lstrip("# ").strip()
+        for line in text.splitlines():
+            line = line.strip()
+            if line.startswith(("•", "#")):
+                flush()
+                current = ""
+                section = line.lstrip("•# ").rstrip(":").strip()
                 if label:
-                    section = f"{section} ({label})"
-                lines = lines[1:]
-            current = ""
-            for para in "\n".join(lines).split("\n\n"):
-                para = para.strip()
-                if not para:
-                    continue
-                if current and len(current) + len(para) > max_chars:
-                    chunks.append({"id": len(chunks), "section": section, "text": current})
-                    current = ""
-                current = f"{current}\n\n{para}".strip()
-            if current:
-                chunks.append({"id": len(chunks), "section": section, "text": current})
+                    section += f" ({label})"
+                continue
+            if current and len(current) + len(line) > max_chars:
+                flush()
+                current = ""
+            current += line + "\n"
+    flush()
     return chunks
 
 
@@ -141,7 +141,7 @@ class WeatherArgs(BaseModel):
     fecha: str = Field(description="Fecha en formato YYYY-MM-DD")
     lugar: str = Field(
         default="Santa Cruz de Tenerife",
-        description="Municipio de Tenerife (p. ej. Puerto de la Cruz, Adeje) o 'Teide'",
+        description="Municipio de Tenerife (p. ej. Puerto de la Cruz, Adeje), 'Teide' o 'Anaga'",
     )
 
 
@@ -158,8 +158,9 @@ WEATHER_TOOL = {
 WEATHER_CODES = {0: "despejado", 1: "casi despejado", 2: "parcialmente nublado", 3: "nublado",
                  45: "niebla", 51: "llovizna", 61: "lluvia débil", 63: "lluvia",
                  65: "lluvia fuerte", 71: "nieve", 80: "chubascos", 95: "tormenta"}
-# El geocodificador no conoce espacios naturales: el Teide va con coordenadas fijas.
-PLACES = {"teide": ("Parque Nacional del Teide", 28.2236, -16.6309)}
+# El geocodificador no conoce espacios naturales: van con coordenadas fijas.
+PLACES = {"teide": ("Parque Nacional del Teide", 28.2236, -16.6309),
+          "anaga": ("Parque Rural de Anaga", 28.5313, -16.2797)}
 
 
 def _get_json(url: str, params: dict) -> dict:

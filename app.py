@@ -26,9 +26,12 @@ def respond(message: str, history: list) -> str:
     return reply
 
 
+# Oculta los botones de "volver a generar" y "deshacer" (Gradio no tiene opción para quitarlos)
+CSS = ".message-buttons-left, .message-buttons-right, .message-buttons { display: none !important; }"
+
 gr.ChatInterface(
     respond,
     title="🤖 TourBot Tenerife",
     description="Robot guía de Tenerife",
-    chatbot=gr.Chatbot(avatar_images=(None, "assets/robot.svg"), height=500),
-).launch()
+    chatbot=gr.Chatbot(avatar_images=(None, "assets/robot.svg"), height=500, buttons=[]),
+).launch(css=CSS)
