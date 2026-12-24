@@ -1,14 +1,11 @@
 ## 1. Objetivo
 
-Crear un asistente turístico de Tenerife que responda con información de una guía (RAG), mantenga el contexto de la conversación y consulte la previsión del tiempo mediante una llamada a función. El código está en `tourbot.py` y se ejecuta desde `notebook.ipynb`; `app.py` ofrece además un chat web.
+Crear un asistente turístico de Tenerife que responda con información de una guía, mantenga el contexto de la conversación y consulte la previsión del tiempo mediante una llamada a función. El código está en `tourbot.py` y se ejecuta desde `notebook.ipynb`; `app.py` ofrece además un chat web.
 
 ## 2. Diseño y decisiones técnicas
 
 * **Modelo:** `gpt-4.1-mini` de OpenAI, con `temperature=0.2` para que se ciña a la guía, `top_p=1.0` y `max_tokens=600`. La API key se lee del fichero `.env`, que no se sube al repositorio.
-* **Chunking:** la guía (`TENERIFE.pdf`) está organizada por lugares que empiezan por «•». Cada lugar es una sección y se divide en chunks de 1,200 caracteres como máximo, de modo que un chunk no mezcla lugares aunque ocupe varias páginas.
-* **Embeddings e índice:** `text-embedding-3-small` y FAISS (similitud coseno). Por cada pregunta se recuperan los 4 chunks más parecidos y el modelo cita la fuente con [n]. El índice se guarda en disco y solo se recalcula si cambia la guía.
 * **Memoria:** se envían las últimas 5 preguntas y respuestas. Para buscar en la guía se usa también la pregunta anterior, así se entienden preguntas como «¿y dónde veo el atardecer allí?».
-* **`get_weather`:** argumentos validados con Pydantic (`fecha`, `lugar`), previsión de Open-Meteo, errores devueltos al modelo para que los explique (fecha incorrecta, pasada o a más de 15 días, lugar desconocido, fallo de red) y registro de cada llamada en `logs/tool_calls.jsonl`.
 * **Interfaz web:** chat con Gradio (`app.py`). En la cabecera hay un robot en 3D (Three.js) que piensa mientras espera la respuesta y mueve la boca mientras la respuesta se escribe palabra a palabra. El robot 3D (`assets/robot3d.js`) lo he hecho con Claude, modelo Opus 5.5 de Anthropic.
 
 ## 3. Limitaciones
