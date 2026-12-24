@@ -29,13 +29,13 @@ load_dotenv(ROOT / ".env")
 # --------------------------------------------------------------------------- #
 CHAT_MODEL = os.getenv("CHAT_MODEL", "gpt-4.1-mini")
 EMBED_MODEL = os.getenv("EMBED_MODEL", "text-embedding-3-small")
-TEMPERATURE = float(os.getenv("TEMPERATURE", "0.2"))  # baja: fiel a la guía
+TEMPERATURE = float(os.getenv("TEMPERATURE", "0.2"))
 TOP_P = float(os.getenv("TOP_P", "1.0"))
 MAX_TOKENS = int(os.getenv("MAX_TOKENS", "600"))
-CHUNK_CHARS = 1200  # tamaño máximo de un chunk, en caracteres
-TOP_K = 4  # chunks que se recuperan por pregunta
-MAX_HISTORY = 10  # mensajes de historial que se envían (5 turnos)
-WEATHER_MODE = os.getenv("WEATHER_MODE", "real")  # "real" (Open-Meteo) o "simulado"
+CHUNK_CHARS = 1200
+TOP_K = 4
+MAX_HISTORY = 10
+WEATHER_MODE = os.getenv("WEATHER_MODE", "real")
 
 GUIDE_DIR = ROOT / "data"
 STORAGE = ROOT / "storage"
@@ -108,7 +108,6 @@ class GuideIndex:
         self.client = client
         self.chunks = chunks
         cache_chunks, cache_index = STORAGE / "chunks.json", STORAGE / "index.faiss"
-        # Si la guía no ha cambiado, se reutiliza el índice guardado (sin gastar API).
         if cache_index.exists() and cache_chunks.exists() and \
                 json.loads(cache_chunks.read_text(encoding="utf-8")) == chunks:
             self.index = faiss.read_index(str(cache_index))
@@ -158,7 +157,6 @@ WEATHER_TOOL = {
 WEATHER_CODES = {0: "despejado", 1: "casi despejado", 2: "parcialmente nublado", 3: "nublado",
                  45: "niebla", 51: "llovizna", 61: "lluvia débil", 63: "lluvia",
                  65: "lluvia fuerte", 71: "nieve", 80: "chubascos", 95: "tormenta"}
-# El geocodificador no conoce espacios naturales: van con coordenadas fijas.
 PLACES = {"teide": ("Parque Nacional del Teide", 28.2236, -16.6309),
           "anaga": ("Parque Rural de Anaga", 28.5313, -16.2797)}
 
@@ -178,14 +176,14 @@ def _get_json(url: str, params: dict) -> dict:
 
 def get_weather(fecha: str, lugar: str = "Santa Cruz de Tenerife") -> dict:
     """Previsión diaria. Lanza ValueError si la fecha o el lugar no son válidos."""
-    day = date.fromisoformat(fecha)  # ValueError si el formato no es YYYY-MM-DD
+    day = date.fromisoformat(fecha)
     days = (day - date.today()).days
     if days < 0:
         raise ValueError(f"La fecha {fecha} ya ha pasado: solo hay previsiones futuras.")
     if days > 15:
         raise ValueError("Solo hay previsión hasta 15 días vista.")
 
-    if WEATHER_MODE == "simulado":  # para trabajar sin internet; siempre igual por fecha
+    if WEATHER_MODE == "simulado":
         seed = sum(map(ord, fecha + lugar))
         return {"lugar": lugar, "fecha": fecha, "estado": ["despejado", "nublado", "lluvia débil"][seed % 3],
                 "max_c": 18 + seed % 8, "min_c": 12 + seed % 5, "lluvia_pct": seed % 60,
@@ -264,19 +262,18 @@ class TourBot:
     def ask(self, question: str) -> dict:
         """Responde una pregunta. Devuelve respuesta, fuentes, herramientas usadas y tiempo."""
         start = time.time()
-        # Recuperación: se añade la pregunta anterior para entender "¿y cómo llego?"
         previous = [m["content"] for m in self.history if m["role"] == "user"][-1:]
         hits = self.index.search(" ".join(previous + [question]))
         guide = "\n\n".join(f"[{n}] ({c['section']})\n{c['text']}" for n, (c, _) in enumerate(hits, 1))
 
         messages = [
             {"role": "system", "content": SYSTEM_PROMPT.format(hoy=date.today().isoformat())},
-            *self.history[-MAX_HISTORY:],  # control de longitud del historial
+            *self.history[-MAX_HISTORY:],
             {"role": "user", "content": f"<guia>\n{guide}\n</guia>\n\nPregunta: {question}"},
         ]
         tools_used = []
         try:
-            for round_ in range(4):  # como mucho 3 rondas de herramientas
+            for round_ in range(4):
                 extra = {"tools": [WEATHER_TOOL]} if round_ < 3 else {}
                 response = self.client.chat.completions.create(
                     model=CHAT_MODEL, messages=messages, temperature=TEMPERATURE,
@@ -297,7 +294,6 @@ class TourBot:
                               "Revisa la API key y la conexión.",
                     "sources": [], "tools": tools_used, "hits": hits, "seconds": 0}
 
-        # En la memoria se guarda la pregunta limpia (sin los fragmentos de la guía)
         self.history += [{"role": "user", "content": question},
                          {"role": "assistant", "content": answer}]
         self.history = self.history[-MAX_HISTORY:]

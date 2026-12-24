@@ -1,6 +1,7 @@
 """Interfaz web del TourBot. Ejecuta: python app.py  ->  http://127.0.0.1:7860"""
 
 import base64
+import time
 
 import gradio as gr
 
@@ -16,8 +17,7 @@ def text_of(content) -> str:
     return " ".join(p.get("text", "") for p in content if isinstance(p, dict))
 
 
-def respond(message: str, history: list) -> str:
-    # La memoria de cada pestaña es el historial que guarda Gradio
+def respond(message: str, history: list):
     bot.history = [{"role": m["role"], "content": text_of(m["content"])} for m in history]
     result = bot.ask(message)
     reply = result["answer"]
@@ -25,18 +25,33 @@ def respond(message: str, history: list) -> str:
         reply += "\n\n**Fuentes:** " + " · ".join(result["sources"])
     for t in result["tools"]:
         reply += f"\n\n🔧 get_weather({t['argumentos']}) → {'ok' if t['ok'] else t['error']}"
-    return reply
+
+    texto = ""
+    for palabra in reply.split(" "):
+        texto += palabra + " "
+        time.sleep(0.03)
+        yield texto
 
 
-# Oculta los botones de "volver a generar" y "deshacer" (Gradio no tiene opción para quitarlos)
-CSS = ".message-buttons-left, .message-buttons-right, .message-buttons { display: none !important; }"
+CSS = """
+.message-buttons-left, .message-buttons-right, .message-buttons { display: none !important; }
+#robot3d { width: 210px; height: 220px; margin: 0 auto; position: relative; }
+#robot3d canvas { position: absolute; inset: 0; }
+#robot3d.on img { display: none; }
+"""
 
-# Cabecera con el mismo robot del chat (va aparte del título para que la pestaña no muestre HTML)
+HEAD = (
+    '<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>\n'
+    "<script>" + open("assets/robot3d.js", encoding="utf-8").read() + "</script>"
+)
+
 robot = base64.b64encode(open("assets/robot.svg", "rb").read()).decode()
 CABECERA = f"""
 <div style="text-align:center">
-  <h1><img src="data:image/svg+xml;base64,{robot}"
-           style="height:48px; width:48px; display:inline-block; vertical-align:middle"> TourBot Tenerife</h1>
+  <div id="robot3d">
+    <img src="data:image/svg+xml;base64,{robot}" style="width:140px; height:140px; margin-top:50px">
+  </div>
+  <h1>TourBot Tenerife</h1>
   <p>Robot guía de Tenerife</p>
 </div>
 """
@@ -48,4 +63,4 @@ with gr.Blocks(title="Tenerife Bot") as demo:
         chatbot=gr.Chatbot(avatar_images=(None, "assets/robot.svg"), height=500, buttons=[]),
     )
 
-demo.launch(css=CSS, favicon_path="assets/robot.svg")  # robot en la pestaña
+demo.launch(css=CSS, head=HEAD, favicon_path="assets/robot.svg")

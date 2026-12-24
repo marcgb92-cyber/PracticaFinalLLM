@@ -10,7 +10,6 @@ Asistente turístico de Tenerife con un LLM de OpenAI (`gpt-4.1-mini`). Responde
 | `tourbot.py` | Código del asistente |
 | `app.py` | Chat web (Gradio) |
 | `data/TENERIFE.pdf` | Guía turística |
-| `preguntas_evaluacion.json` | Preguntas de la evaluación |
 | `INFORME.md` | Informe final |
 
 ## Instalación
