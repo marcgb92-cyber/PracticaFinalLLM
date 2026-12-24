@@ -1,4 +1,4 @@
-1. Objetivo
+## 1. Objetivo
 
 Crear un asistente turístico de Tenerife que responda con información de una guía (RAG), mantenga el contexto de la conversación y consulte la previsión del tiempo mediante una llamada a función. El código está en `tourbot.py` y se ejecuta desde `notebook.ipynb`; `app.py` ofrece además un chat web.
 
