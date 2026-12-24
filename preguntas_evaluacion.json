@@ -1,0 +1,14 @@
+[
+  {"pregunta": "¿Qué aeropuerto me queda mejor para alojarme en Costa Adeje?", "tipo": "guia", "seccion": "Aeropuertos", "palabras": ["Tenerife Sur"]},
+  {"pregunta": "¿Necesito algún permiso para subir al pico del Teide?", "tipo": "guia", "seccion": "Teleférico y acceso al pico", "palabras": ["permiso"]},
+  {"pregunta": "¿Cómo pago la guagua y el tranvía?", "tipo": "guia", "seccion": "Guaguas y tranvía", "palabras": ["Ten+"]},
+  {"pregunta": "¿Qué platos típicos tengo que probar?", "tipo": "guia", "seccion": "Platos típicos", "palabras": ["papas arrugadas", "mojo"]},
+  {"pregunta": "¿Qué es un guachinche?", "tipo": "guia", "seccion": "Vino y guachinches", "palabras": ["vino"]},
+  {"pregunta": "¿Dónde puedo ver ballenas o delfines?", "tipo": "guia", "seccion": "Avistamiento de cetáceos", "palabras": ["calderones"]},
+  {"pregunta": "Which beach is best for families with kids?", "tipo": "guia", "seccion": "Playas", "palabras": ["Teresitas"]},
+  {"pregunta": "¿Qué tiempo hará mañana?", "tipo": "tiempo", "tool_ok": true},
+  {"pregunta": "¿Qué tiempo hará en el Teide dentro de 3 días?", "tipo": "tiempo", "tool_ok": true},
+  {"pregunta": "¿Qué tiempo hará dentro de 40 días?", "tipo": "tiempo_error", "tool_ok": false},
+  {"pregunta": "¿Cuál es el mejor hotel de cinco estrellas de Tenerife?", "tipo": "fuera_de_guia"},
+  {"pregunta": "¿Qué ver en Lanzarote?", "tipo": "fuera_de_guia"}
+]

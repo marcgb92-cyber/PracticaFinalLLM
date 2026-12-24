@@ -1,0 +1,10 @@
+.env
+storage/*
+!storage/.gitkeep
+logs/*
+!logs/.gitkeep
+resultados_evaluacion.csv
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+.gradio/
