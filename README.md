@@ -1,4 +1,4 @@
-# TourBot Tenerife 🤖
+# TourBot Tenerife
 
 Asistente turístico de Tenerife hecho con un LLM de OpenAI. Responde a partir de una guía turística (RAG), recuerda la conversación y consulta la previsión del tiempo con una herramienta (`get_weather`).
 
