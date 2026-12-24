@@ -10,28 +10,16 @@ Crear un asistente turístico de Tenerife que responda con información de una g
 * **Memoria:** se envían las últimas 5 preguntas y respuestas. Para buscar en la guía se usa también la pregunta anterior, así se entienden preguntas como «¿y dónde veo el atardecer allí?».
 * **`get_weather`:** argumentos validados con Pydantic (`fecha`, `lugar`), previsión de Open-Meteo, errores devueltos al modelo para que los explique (fecha incorrecta, pasada o a más de 15 días, lugar desconocido, fallo de red) y registro de cada llamada en `logs/tool_calls.jsonl`.
 
-## 3. Resultados
-
-Evaluación con 12 preguntas fijas (`preguntas_evaluacion.json`): 7 sobre la guía, 3 del tiempo (una con error esperado) y 2 fuera de la guía.
-
-| Métrica | Resultado |
-|---|---|
-| Recuperación correcta | _[completar]_ % |
-| Cita la fuente | _[completar]_ % |
-| Palabras clave | _[completar]_ % |
-| Herramienta correcta | _[completar]_ % |
-| Reconoce que no lo sabe | _[completar]_ % |
-
-## 4. Limitaciones
+## 3. Limitaciones
 
 * Las métricas son automáticas y sencillas (búsqueda de palabras); no comprueban a fondo si cada frase es fiel a la guía.
-* 12 preguntas son pocas para sacar conclusiones firmes.
+* La evaluación del notebook tiene solo 9 preguntas, pocas para sacar conclusiones firmes.
 * La memoria olvida todo lo anterior a los últimos 5 turnos.
 * La previsión es diaria y de un único punto por lugar.
 
-## 5. Mejoras futuras
+## 4. Mejoras futuras
 
 * Búsqueda híbrida (palabras clave + embeddings) para mejorar la recuperación.
 * Resumir la conversación antigua en lugar de olvidarla.
-* Respuestas en streaming y más herramientas (horarios de guaguas, mapas).
+* Respuestas en streaming y más herramientas (horarios de autobuses, mapas).
 * Evaluación con más preguntas y revisión manual.
