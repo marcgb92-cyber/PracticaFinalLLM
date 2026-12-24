@@ -11,23 +11,3 @@ Asistente turístico de Tenerife con un LLM de OpenAI (`gpt-4.1-mini`). Responde
 | `app.py` | Chat web (Gradio) |
 | `data/TENERIFE.pdf` | Guía turística |
 | `INFORME.md` | Informe final |
-
-## Instalación
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate           # Linux/Mac: source .venv/bin/activate
-pip install -r requirements.txt
-copy .env.example .env           # Linux/Mac: cp .env.example .env
-```
-
-Escribe tu clave en `.env` (`OPENAI_API_KEY=sk-...`).
-
-## Uso
-
-```bash
-jupyter notebook notebook.ipynb  # notebook
-python app.py                    # chat web en http://127.0.0.1:7860
-```
-
-Sin acceso a internet para el tiempo, pon `WEATHER_MODE=simulado` en `.env`.
