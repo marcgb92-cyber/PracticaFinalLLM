@@ -2,7 +2,7 @@
 
 Crear un asistente turístico de Tenerife que responda con información de una guía (RAG), mantenga el contexto de la conversación y consulte la previsión del tiempo mediante una llamada a función. El código está en `tourbot.py` y se ejecuta desde `notebook.ipynb`; `app.py` ofrece además un chat web.
 
-## 3. Limitaciones
+## 2. Limitaciones
 
 * Las métricas son automáticas y sencillas (búsqueda de palabras); no comprueban a fondo si cada frase es fiel a la guía.
 * 12 preguntas son pocas para sacar conclusiones firmes.
