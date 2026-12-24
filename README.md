@@ -6,7 +6,7 @@ Asistente turístico de Tenerife con un LLM de OpenAI. Responde a partir de la g
 
 | Archivo | Qué es |
 |---|---|
-| `notebook.ipynb` | Notebook principal: carga, indexación, ejemplos y evaluación |
+| `notebook.ipynb` | Notebook principal|
 | `tourbot.py` | Código del asistente |
 | `app.py` | Chat web (Gradio) |
 | `data/TENERIFE.pdf` | Guía turística |
