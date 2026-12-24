@@ -9,6 +9,7 @@ Crear un asistente turístico de Tenerife que responda con información de una g
 * **Embeddings e índice:** `text-embedding-3-small` y FAISS (similitud coseno). Por cada pregunta se recuperan los 4 chunks más parecidos y el modelo cita la fuente con [n]. El índice se guarda en disco y solo se recalcula si cambia la guía.
 * **Memoria:** se envían las últimas 5 preguntas y respuestas. Para buscar en la guía se usa también la pregunta anterior, así se entienden preguntas como «¿y dónde veo el atardecer allí?».
 * **`get_weather`:** argumentos validados con Pydantic (`fecha`, `lugar`), previsión de Open-Meteo, errores devueltos al modelo para que los explique (fecha incorrecta, pasada o a más de 15 días, lugar desconocido, fallo de red) y registro de cada llamada en `logs/tool_calls.jsonl`.
+* **Interfaz web:** chat con Gradio (`app.py`). En la cabecera hay un robot en 3D (Three.js) que piensa mientras espera la respuesta y mueve la boca mientras la respuesta se escribe palabra a palabra. El robot 3D (`assets/robot3d.js`) lo he hecho con Claude, modelo Opus 5.5 de Anthropic.
 
 ## 3. Limitaciones
 
