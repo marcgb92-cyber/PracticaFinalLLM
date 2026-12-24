@@ -31,14 +31,21 @@ def respond(message: str, history: list) -> str:
 # Oculta los botones de "volver a generar" y "deshacer" (Gradio no tiene opción para quitarlos)
 CSS = ".message-buttons-left, .message-buttons-right, .message-buttons { display: none !important; }"
 
-# El mismo robot del chat, incrustado en el título
+# Cabecera con el mismo robot del chat (va aparte del título para que la pestaña no muestre HTML)
 robot = base64.b64encode(open("assets/robot.svg", "rb").read()).decode()
-TITULO = (f'<img src="data:image/svg+xml;base64,{robot}" '
-          'style="height:48px; width:48px; display:inline-block; vertical-align:middle"> TourBot Tenerife')
+CABECERA = f"""
+<div style="text-align:center">
+  <h1><img src="data:image/svg+xml;base64,{robot}"
+           style="height:48px; width:48px; display:inline-block; vertical-align:middle"> TourBot Tenerife</h1>
+  <p>Robot guía de Tenerife</p>
+</div>
+"""
 
-gr.ChatInterface(
-    respond,
-    title=TITULO,
-    description="Robot guía de Tenerife",
-    chatbot=gr.Chatbot(avatar_images=(None, "assets/robot.svg"), height=500, buttons=[]),
-).launch(css=CSS)
+with gr.Blocks(title="Tenerife Bot") as demo:
+    gr.HTML(CABECERA)
+    gr.ChatInterface(
+        respond,
+        chatbot=gr.Chatbot(avatar_images=(None, "assets/robot.svg"), height=500, buttons=[]),
+    )
+
+demo.launch(css=CSS, favicon_path="assets/robot.svg")  # robot en la pestaña
