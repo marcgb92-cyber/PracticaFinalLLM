@@ -1,6 +1,6 @@
 # TourBot Tenerife
 
-Asistente turístico de Tenerife con un LLM de OpenAI (`gpt-4.1-mini`). Responde a partir de la guía `data/TENERIFE.pdf` (RAG con FAISS), recuerda la conversación y consulta la previsión del tiempo con la herramienta `get_weather` (Open-Meteo).
+Asistente turístico de Tenerife con un LLM de OpenAI. Responde a partir de la guía que està en data/TENERIFE.pdf
 
 ## Archivos
 
